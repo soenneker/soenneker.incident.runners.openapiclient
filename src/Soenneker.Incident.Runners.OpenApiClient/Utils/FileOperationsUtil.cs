@@ -72,9 +72,9 @@ public sealed class FileOperationsUtil : IFileOperationsUtil
         string sanitizedDocument = IncidentSpecification.RedactApiKeyExamples(rawDocument);
         if (sanitizedDocument != rawDocument)
             await File.WriteAllTextAsync(filePath, sanitizedDocument, cancellationToken);
-        string trimmedDocument = sanitizedDocument.TrimStart();
+        ReadOnlySpan<char> trimmedDocument = sanitizedDocument.AsSpan().TrimStart();
 
-        if (!trimmedDocument.StartsWith('{') && !trimmedDocument.StartsWith('['))
+        if (trimmedDocument.IsEmpty || trimmedDocument[0] is not ('{' or '['))
         {
             string convertedFilePath = Path.Combine(gitDirectory, "openapi.converted.json");
             await _fileUtil.DeleteIfExists(convertedFilePath, cancellationToken: cancellationToken);
